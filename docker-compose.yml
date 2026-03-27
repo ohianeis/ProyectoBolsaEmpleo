@@ -1,0 +1,56 @@
+services:
+  # Base de Datos
+  db:
+    image: mysql:8.0
+    container_name: mysql_db
+    restart: always
+    environment:
+      MYSQL_DATABASE: bolsa_empleo
+      MYSQL_ROOT_PASSWORD: root
+    ports:
+      - "3306:3306"
+    volumes:
+      - db_data:/var/lib/mysql # Para que no pierdas tus datos al apagar Docker
+
+  # phpMyAdmin
+  phpmyadmin:
+    image: phpmyadmin:latest
+    container_name: pma_bolsa
+    restart: always
+    ports:
+      - "8081:80" # Cambiado a 8081 por si el 8080 está ocupado
+    environment:
+      PMA_HOST: db
+      MYSQL_ROOT_PASSWORD: root
+
+  # Backend Laravel
+  backend:
+    build:
+      context: ./backendPhp    # <--- Nombre carpeta back
+      dockerfile: Dockerfile
+    container_name: laravel_api
+    restart: always
+    volumes:
+      - ./backendPhp:/var/www/html # enlace a laravel www
+    ports:
+      - "8000:80"
+    depends_on:
+      - db
+
+  # Frontend Angular
+  frontend:
+    build:
+      context: ./frontAngular  # <--- nombre carpeta front
+      dockerfile: Dockerfile
+    container_name: angular_app
+    restart: always
+    ports:
+      - "4200:4200"
+    volumes:
+      - ./frontAngular:/app
+      - /app/node_modules # Evita que Docker intente sobrescribir los módulos de Windows
+    depends_on:
+      - backend
+
+volumes:
+  db_data:
