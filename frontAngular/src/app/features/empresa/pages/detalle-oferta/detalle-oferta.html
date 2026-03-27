@@ -1,0 +1,340 @@
+<p-toast></p-toast>
+
+<div class="p-6 max-w-5xl mx-auto">
+  @if (cargando) {
+    <div class="flex flex-col justify-center items-center p-20">
+      <i class="pi pi-spin pi-spinner text-4xl text-primary mb-4"></i>
+      <p>Cargando oferta...</p>
+    </div>
+  } @else if (oferta) {
+    <p-card class="shadow-lg mb-8 border-round-xl">
+      <div class="flex justify-between items-start mb-4">
+        <div>
+          <h1 class="text-4xl font-bold text-primary mb-1">{{ oferta.nombre }}</h1>
+
+          <div class="flex items-center gap-2 mb-2">
+            @if (oferta.esAnonima) {
+              <span
+                class="inline-flex items-center gap-2 px-3 py-1 bg-slate-900 text-white rounded-lg text-[14px] font-black uppercase tracking-tighter shadow-sm"
+              >
+                <i class="pi pi-eye-slash text-lg text-orange-400"></i> Oferta Anónima
+              </span>
+            } @else {
+              <span
+                class="inline-flex items-center gap-2 px-3 py-1 bg-blue-50 text-blue-700 border border-blue-100 rounded-lg text-md font-black uppercase tracking-tighter"
+              >
+                <i class="pi pi-eye text-lg"></i> Oferta Pública
+              </span>
+            }
+
+            <div class="flex items-center gap-2 ml-2">
+              @if (oferta.estado.toLowerCase() !== 'cerrada') {
+                <button
+                  pButton
+                  label="Editar"
+                  icon="pi pi-pencil text-md!"
+                  class="p-button-outlined bg-emerald-600! text-lg! text-white! p-button-sm border-round-xl font-bold shadow-sm"
+                  [routerLink]="['/empresa/editar-oferta', oferta.id]"
+                ></button>
+              }
+              <button
+                pButton
+                [icon]="oferta.esAnonima ? 'pi pi-eye text-lg!' : 'pi pi-eye-slash text-lg!'"
+                [severity]="oferta.esAnonima ? 'info' : 'warn'"
+                class="p-button-sm border-round-xl shadow-sm"
+                (click)="cambiarAnonimato()"
+                [pTooltip]="oferta.esAnonima ? 'Hacer empresa visible' : 'Ocultar empresa'"
+              ></button>
+            </div>
+          </div>
+
+          @if (oferta.esAnonima) {
+            <p class="text-sm text-slate-400 font-medium italic mt-1">
+              Identidad oculta para los alumnos
+            </p>
+          }
+          <div class="text-md text-muted-color mt-2 italic">
+            <i class="pi pi-calendar-plus mr-1 text-primary"></i> Publicado: {{ oferta.created_at }}
+          </div>
+        </div>
+
+        <div class="flex flex-col items-end gap-3">
+          <p-tag
+            [value]="oferta.estado | uppercase"
+            [severity]="getSeverity(oferta.estado)"
+          ></p-tag>
+          @if (oferta.estado.toLowerCase() === 'abierta') {
+            <button
+              pButton
+              label="Finalizar Proceso"
+              icon="pi pi-lock text-lg!"
+              class="p-button-outlined p-button-danger text-lg! p-button-sm shadow-sm"
+              (click)="finalizarProceso()"
+            ></button>
+          }
+        </div>
+      </div>
+
+      <p-divider></p-divider>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 my-6">
+        <div class="p-4 bg-gray-50/50 rounded-xl border border-gray-100 text-center shadow-inner">
+          <i class="pi pi-calendar-clock text-blue-500 text-2xl mb-2"></i>
+          <div class="text-sm font-bold text-gray-400 uppercase mb-1">Incorporación</div>
+          <div class="font-bold text-lg text-gray-800">{{ oferta.incorporacion || 'Sin definir' }}</div>
+        </div>
+        <div class="p-4 bg-gray-50/50 rounded-xl border border-gray-100 text-center shadow-inner">
+          <i class="pi pi-briefcase text-blue-500 text-2xl mb-2"></i>
+          <div class="text-sm font-bold text-gray-400 uppercase mb-1">Tipo Contrato</div>
+          <div class="font-bold text-lg text-gray-800">{{ oferta.tipoContrato }}</div>
+        </div>
+        <div class="p-4 bg-gray-50/50 rounded-xl border border-gray-100 text-center shadow-inner">
+          <i class="pi pi-clock text-blue-500 text-2xl mb-2"></i>
+          <div class="text-sm font-bold text-gray-400 uppercase mb-1">Horario</div>
+          <div class="font-bold text-lg text-gray-800">{{ oferta.horario }}</div>
+        </div>
+        <div class="p-4 bg-gray-50/50 rounded-xl border border-gray-100 text-center shadow-inner">
+          <i class="pi pi-users text-blue-500 text-2xl mb-2"></i>
+          <div class="text-md font-bold text-gray-400 uppercase mb-1">Vacantes</div>
+          <div class="font-bold text-lg text-gray-800">{{ oferta.nPuestos }} puestos</div>
+        </div>
+      </div>
+
+      <div class="mt-4 mb-6">
+        <div class="flex items-center gap-2 mb-3">
+          <span class="text-lg font-bold text-gray-400 uppercase tracking-widest"
+            >Configuración Académica</span
+          >
+          <div class="h-px bg-gray-100 grow"></div>
+        </div>
+
+        <div
+          class="mb-4 p-4 bg-slate-50 border border-slate-200 rounded-2xl flex items-center justify-between"
+        >
+          <div class="flex items-center gap-4">
+            <div
+              class="w-12 h-12 bg-white rounded-xl flex items-center justify-center shadow-sm border border-slate-100"
+            >
+              <i class="pi pi-sitemap text-2xl text-primary"></i>
+            </div>
+            <div>
+              <span class="block text-md font-black text-slate-400 uppercase"
+                >Familia Profesional</span
+              >
+              <span class="text-lg font-bold text-slate-800">{{
+                oferta.familia || 'No especificada'
+              }}</span>
+            </div>
+          </div>
+          @if (oferta.titulos.length === 0) {
+            <p-tag value="PERFIL GENERAL" severity="info" class="font-bold px-3"></p-tag>
+          }
+        </div>
+
+        <div class="space-y-3">
+          <span class="text-lg font-bold text-slate-400 uppercase ml-2"
+            >Títulos seleccionados</span
+          >
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+            @for (t of oferta.titulos; track t.nombre) {
+              <div
+                class="flex items-center gap-3 p-3 bg-white border border-slate-100 rounded-xl hover:shadow-md transition-all"
+              >
+                <div class="w-8 h-8 bg-blue-50 rounded-lg flex items-center justify-center">
+                  <i class="pi pi-graduation-cap text-xl! text-blue-500"></i>
+                </div>
+                <div class="flex flex-col min-w-0">
+                  <span class="text-md font-bold text-slate-700 uppercase truncate">{{
+                    t.nombre
+                  }}</span>
+                  <span class="text-md font-bold text-blue-400">{{ t.nivel }}</span>
+                </div>
+              </div>
+            } @empty {
+              <div
+                class="col-span-full p-4 bg-blue-50/50 border-2 border-dashed border-blue-100 rounded-2xl text-center"
+              >
+                <p class="text-blue-800 font-bold text-md m-0">Búsqueda Ampliada</p>
+                <p class="text-blue-600 text-md m-0">
+                  Visible para todos los alumnos de la familia.
+                </p>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+
+      <div class="bg-gray-50/80 p-5 rounded-2xl border border-gray-100">
+        <h3 class="text-lg font-bold text-gray-700 mb-2 flex items-center gap-2">
+          <i class="pi pi-align-left text-xl! text-primary"></i> Descripción
+        </h3>
+        <p class="text-gray-600 leading-relaxed text-md text-justify">{{ oferta.observacion }}</p>
+      </div>
+    </p-card>
+
+    <div class="mt-8 mb-12">
+      <h3 class="text-2xl font-bold text-primary mb-4 flex items-center gap-2">
+        <i class="pi pi-users"></i> Candidatos Inscritos
+      </h3>
+      <p-table
+        [value]="candidatosInscritos"
+        [loading]="cargandoCandidatos"
+        [paginator]="true"
+        [rows]="rowsTable"
+        [totalRecords]="totalRecordsInscritos"
+        [lazy]="true"
+        (onLazyLoad)="onPageTableChange($event)"
+       
+        class="p-datatable-sm shadow-md rounded-xl overflow-hidden border border-gray-100"
+      >
+        <ng-template pTemplate="header">
+          <tr class="bg-gray-50 text-xl">
+            <th>Candidato</th>
+            <th>Fecha</th>
+            <th>Fase Actual</th>
+            <th class="w-64 text-right pr-8">Acciones</th>
+          </tr>
+        </ng-template>
+        <ng-template pTemplate="body" let-candidato>
+          <tr class="hover:bg-gray-50 transition-all">
+            <td class="font-bold text-lg text-gray-800">{{ candidato.nombre }}</td>
+            <td class="text-lg text-gray-500">
+              {{ candidato.fecha_inscripcion | date: 'dd/MM/yyyy' }}
+            </td>
+            <td>
+              <p-tag
+                [value]="getNombreEstado(candidato.estado_candidato_id)"
+                [severity]="getSeverityEstado(candidato.estado_candidato_id)"
+                [rounded]="true"
+                class="px-3 text-md!"
+              ></p-tag>
+            </td>
+            <td class="text-right pr-4 w-64">
+              <div class="flex justify-end gap-1">
+                <button
+                  pButton
+                  icon="pi pi-user-edit text-xl!"
+                  label="Gestionar"
+                  class="p-button-text p-button-sm text-lg!"
+                  (click)="verPerfil(candidato.id, false)"
+                ></button>
+                @if (
+                  oferta.estado.toLowerCase() === 'abierta' && candidato.estado_candidato_id !== 8
+                ) {
+                  <button
+                    pButton
+                    icon="pi pi-check-circle text-xl!"
+                    label="Asignar"
+                    class="p-button-text p-button-sm  text-lg! p-button-info"
+                    (click)="asignarElegido(candidato.id)"
+                  ></button>
+                }
+              </div>
+            </td>
+          </tr>
+        </ng-template>
+      </p-table>
+    </div>
+
+    @if (oferta.estado.toLowerCase() === 'abierta') {
+      <div class="mt-12 border-t pt-8 pb-10">
+        <div class="flex items-center justify-between mb-6">
+          <h3 class="text-2xl font-bold text-gray-800 flex items-center gap-2">
+            <i class="pi pi-sparkles text-yellow-500"></i> Perfiles Recomendados
+          </h3>
+          <span
+            class="text-sm font-bold text-slate-400 bg-slate-100 px-3 py-1 rounded-full uppercase tracking-widest"
+          >
+            {{ totalRecordSugeridos }} sugerencias
+          </span>
+        </div>
+
+        @if (cargandoSugeridos) {
+          <div class="flex flex-col justify-center items-center p-12 bg-gray-50 rounded-3xl">
+            <p-progressSpinner strokeWidth="3" styleClass="w-12 h-12 mb-4"></p-progressSpinner>
+            <p class="text-slate-400 text-sm">Buscando perfiles...</p>
+          </div>
+        } @else {
+          <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            @for (c of candidatosSugeridos; track c.id) {
+              <p-card
+                class="h-full shadow-sm border-t-4 border-orange-400 rounded-xl transition-all duration-300"
+              >
+                <div class="flex flex-col h-full">
+                  <div class="flex items-center gap-4 mb-6 mt-2">
+                    <div
+                      class="w-12 h-12 bg-orange-50 rounded-full flex items-center justify-center border border-orange-100 shadow-sm"
+                    >
+                      <i class="pi pi-user text-2xl! text-orange-400"></i>
+                    </div>
+                    <div class="flex flex-col min-w-0">
+                      <span class="font-bold text-xl text-gray-800 leading-tight truncate">{{
+                        c.nombre
+                      }}</span>
+                      <span
+                        class="text-sm font-bold text-orange-400 uppercase tracking-widest mt-1"
+                        >Sugerido</span
+                      >
+                    </div>
+                  </div>
+                  <div class="flex gap-2 mt-auto">
+                    <button
+                      pButton
+                      icon="pi pi-eye text-xl!"
+                      label="Perfil"
+                      class="p-button-outlined p-button-sm flex-1 text-lg!"
+                      (click)="verPerfil(c.id, true)"
+                    ></button>
+                    <button
+                      pButton
+                      icon="pi pi-user-plus text-xl!"
+                      label="Inscribir"
+                      class="p-button-sm flex-1 text-lg! bg-emerald-700!"
+                      (click)="vincularCandidato(c.id)"
+                    ></button>
+                  </div>
+                </div>
+              </p-card>
+            }
+          </div>
+
+          @if (totalRecordSugeridos > rowsSugeridos) {
+            <div class="mt-8 flex justify-center border-t border-slate-100 pt-6">
+              <p-paginator
+                [rows]="rowsSugeridos"
+                [totalRecords]="totalRecordSugeridos"
+                (onPageChange)="onPageSugeridosChange($event)"
+                styleClass="bg-transparent scale-90"
+              ></p-paginator>
+            </div>
+          }
+        }
+      </div>
+    }
+  } @else {
+    <div class="text-center p-20">
+      <i class="pi pi-exclamation-circle text-4xl text-gray-300 mb-4"></i>
+      <p>No se pudo cargar la información de la oferta.</p>
+    </div>
+  }
+</div>
+<app-candidato-perfil
+  [(visible)]="displayPerfil"
+  [cargando]="cargandoPerfil"
+  [perfil]="perfilCandidato"
+  [cv]="cvCandidato"
+  [estados]="estados"
+  [mostrarBotonInscribir]="mostrarBotonInscribir"
+  (onGuardarSeguimiento)="guardarSeguimiento()"
+  (onInscribir)="vincularCandidato($event)"
+>
+</app-candidato-perfil>
+
+<app-cierre-oferta-dialog
+  [(visible)]="displayCierre"
+  [motivos]="detallesCierre"
+  [enviando]="enviandoCierre"
+  (onConfirmar)="confirmarCierreDefinitivo($event)"
+>
+  >
+</app-cierre-oferta-dialog>

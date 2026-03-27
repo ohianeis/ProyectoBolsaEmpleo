@@ -1,0 +1,253 @@
+<p-toast position="top-left"></p-toast>
+
+<div class="p-6 bg-slate-50 min-h-screen">
+  <div class="mb-10 flex justify-between items-end">
+    <div>
+      <h1
+        class="text-4xl font-black text-slate-900 tracking-tight m-0 uppercase italic leading-none"
+      >
+        Panel de Control
+      </h1>
+      <p class="text-slate-500 text-lg font-medium mt-2 italic">
+        Análisis de impacto y empleabilidad • CIP Burlada
+      </p>
+    </div>
+    <div class="hidden md:block">
+      <p-tag
+        value="SISTEMA ADMINISTRATIVO"
+        severity="danger"
+        styleClass="px-4 py-2 font-black rounded-xl border-2 border-red-500 bg-transparent text-red-500"
+      ></p-tag>
+    </div>
+  </div>
+
+  @if (errorApi) {
+    <div
+      class="flex flex-col items-center justify-center min-h-[400px] bg-white rounded-[3rem] border border-slate-100 shadow-sm p-10"
+    >
+      <div
+        class="w-20 h-20 bg-amber-50 text-amber-500 rounded-3xl flex items-center justify-center mb-6"
+      >
+        <i class="pi pi-exclamation-triangle text-4xl"></i>
+      </div>
+      <h2 class="text-2xl font-black text-slate-800 uppercase italic">Servidor no responde</h2>
+      <button
+        pButton
+        icon="pi pi-refresh"
+        label="REINTENTAR CONEXIÓN"
+        (click)="cargarEstadisticas()"
+        class="p-button-rounded p-button-outlined mt-8 px-8 font-bold border-2"
+      ></button>
+    </div>
+  } @else {
+    <app-dashboard-kpis [stats]="stats" [loading]="loading"></app-dashboard-kpis>
+
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-10">
+      <div class="lg:col-span-7">
+        <app-dashboard-charts
+          [dataTitulos]="titulosInfo"
+          [loading]="loading"
+        ></app-dashboard-charts>
+      </div>
+      <div class="lg:col-span-5">
+        <app-informes></app-informes>
+      </div>
+    </div>
+
+    <app-tablas-alertas
+      [empresasInactivas]="empresasInactivas"
+      [ofertasVacias]="ofertasVacias"
+      [loading]="loading"
+      (onDetalleEmpresa)="verDetalleEmpresa($event)"
+      (onDetalleOferta)="verDetalleOferta($event)"
+    >
+    </app-tablas-alertas>
+  }
+</div>
+
+<p-drawer
+  [(visible)]="visibleEmpresaDrawer"
+  position="right"
+  [baseZIndex]="10000"
+  styleClass="!w-full md:!max-w-[550px] !bg-slate-50 !border-l !border-slate-200 !shadow-2xl  overflow-hidden"
+>
+  <ng-template pTemplate="header">
+    <div class="flex flex-col">
+      <span class="font-black text-slate-800 uppercase italic tracking-tighter"
+        >Ficha de Gestión Administrativa</span
+      >
+      <div class="h-1 w-10 bg-emerald-500 rounded-full mt-1"></div>
+    </div>
+  </ng-template>
+
+  @if (selectedEmpresa) {
+    <div class="p-6 space-y-8 animate-fadein text-left pb-20">
+      <div
+        class="bg-slate-900 p-8 rounded-[2.5rem] text-white shadow-xl relative overflow-hidden group"
+      >
+        <i
+          class="pi pi-building absolute -right-6 -bottom-6 text-9xl opacity-10 group-hover:scale-110 transition-transform duration-700"
+        ></i>
+        <h2 class="text-3xl font-black mb-1 relative z-10 leading-tight">
+          {{ selectedEmpresa.nombre }}
+        </h2>
+        <div class="flex items-center gap-2 relative z-10 mt-2">
+          <span class="text-[10px] text-slate-400 font-bold uppercase tracking-widest">{{
+            selectedEmpresa.cif
+          }}</span>
+        </div>
+      </div>
+
+      @if (selectedEmpresa.descripcion) {
+        <div class="space-y-3">
+          <h3 class="text-xs font-black text-slate-400 uppercase tracking-widest px-2">
+            Perfil Profesional
+          </h3>
+          <div class="p-6 bg-white rounded-4xl border border-slate-100 shadow-sm relative">
+            <i class="pi pi-info-circle absolute top-4 right-4 text-slate-200 text-xl"></i>
+            <p class="text-slate-600 text-sm leading-relaxed whitespace-pre-line italic">
+              {{ selectedEmpresa.descripcion }}
+            </p>
+          </div>
+        </div>
+      }
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="p-5 bg-white rounded-3xl border border-slate-100 shadow-sm flex flex-col gap-1">
+          <span class="text-[10px] font-black text-slate-400 uppercase">Email de Cuenta</span>
+          <div class="flex items-center gap-2 text-blue-600 font-bold text-sm truncate">
+            <i class="pi pi-envelope text-blue-400"></i>
+            {{ selectedEmpresa.user?.email }}
+          </div>
+        </div>
+
+        <div
+          class="p-5 bg-emerald-50 rounded-3xl border border-emerald-100 flex flex-col gap-1 group"
+        >
+          <span class="text-[10px] font-black text-emerald-600 uppercase">Web Corporativa</span>
+          <a
+            [href]="formatearUrl(selectedEmpresa.web)"
+            target="_blank"
+            class="flex items-center gap-2 text-sm font-bold text-emerald-700 hover:text-emerald-900 transition-colors"
+          >
+            <span class="truncate">{{ selectedEmpresa.web || 'No disponible' }}</span>
+            <i
+              class="pi pi-external-link text-[10px] transition-transform group-hover:translate-x-0.5"
+            ></i>
+          </a>
+        </div>
+      </div>
+
+      @if (selectedEmpresa.direccion) {
+        <div class="space-y-3">
+          <h3 class="text-xs font-black text-slate-400 uppercase tracking-widest px-2">
+            Ubicación y Sede
+          </h3>
+          <div
+            class="p-5 bg-white rounded-3xl border border-slate-100 shadow-sm flex items-start gap-4"
+          >
+            <div
+              class="w-10 h-10 bg-slate-100 rounded-xl flex items-center justify-center text-slate-500 flex-0"
+            >
+              <i class="pi pi-map-marker"></i>
+            </div>
+            <div class="flex flex-col">
+              <span class="font-bold text-slate-800 text-sm capitalize">{{
+                selectedEmpresa.direccion.linea1
+              }}</span>
+              <span class="text-xs text-slate-500">{{ selectedEmpresa.direccion.linea2 }}</span>
+              <span class="text-xs font-black text-slate-400 mt-1 uppercase">
+                {{ selectedEmpresa.direccion.codigoPostal }} -
+                {{ selectedEmpresa.direccion.ciudad }} ({{ selectedEmpresa.direccion.provincia }})
+              </span>
+            </div>
+          </div>
+        </div>
+      }
+    </div>
+  }
+</p-drawer>
+<p-dialog
+  [(visible)]="visibleOfertaDialog"
+  [modal]="true"
+  [style]="{ width: '90%', 'max-width': '550px' }"
+  [draggable]="false"
+  [resizable]="false"
+  header="Detalles Técnicos de la Vacante"
+  styleClass="custom-dialog-oferta overflow-hidden"
+>
+  @if (selectedOferta) {
+    <div class="animate-fadein">
+      <div
+        class="bg-amber-500 p-6 rounded-3xl text-white shadow-md mb-6 relative overflow-hidden group"
+      >
+        <i class="pi pi-briefcase absolute -right-4 -bottom-4 text-7xl opacity-10"></i>
+        <h3 class="text-2xl font-black mb-1 relative z-10 leading-tight">
+          {{ selectedOferta.nombre }}
+        </h3>
+        <div class="flex items-center gap-2 mt-2 relative z-10">
+          <p-tag
+            [value]="selectedOferta.tipoContrato"
+            severity="secondary"
+            styleClass="!bg-white/20 !text-white !border-none text-[9px] font-black uppercase"
+          ></p-tag>
+        </div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3 mb-6">
+        <div class="p-4 bg-slate-50 rounded-2xl border border-slate-100 flex items-center gap-3">
+          <div
+            class="w-8 h-8 bg-amber-100 text-amber-600 rounded-lg flex items-center justify-center"
+          >
+            <i class="pi pi-clock text-sm"></i>
+          </div>
+          <div class="flex flex-col">
+            <span class="text-[9px] font-black text-slate-400 uppercase">Horario</span>
+            <span class="text-xs font-bold text-slate-700">{{ selectedOferta.horario }}</span>
+          </div>
+        </div>
+
+        <div class="p-4 bg-slate-50 rounded-2xl border border-slate-100 flex items-center gap-3">
+          <div
+            class="w-8 h-8 bg-blue-100 text-blue-600 rounded-lg flex items-center justify-center"
+          >
+            <i class="pi pi-users text-sm"></i>
+          </div>
+          <div class="flex flex-col">
+            <span class="text-[9px] font-black text-slate-400 uppercase">Vacantes</span>
+            <span class="text-xs font-bold text-slate-700"
+              >{{ selectedOferta.nPuestos }} puesto(s)</span
+            >
+          </div>
+        </div>
+      </div>
+
+      <div class="mb-6">
+        <span
+          class="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 block px-1"
+          >Descripción de la Vacante</span
+        >
+        <div class="p-5 bg-amber-50/50 rounded-2xl border-l-4 border-amber-400 relative">
+          <p class="text-slate-600 text-sm leading-relaxed italic whitespace-pre-line">
+            "{{ selectedOferta.observacion || 'Sin observaciones adicionales.' }}"
+          </p>
+        </div>
+      </div>
+
+      <div
+        class="p-4 bg-slate-900 rounded-2xl text-white flex justify-between items-center group cursor-pointer active:scale-[0.98] transition-all"
+        (click)="selectedOferta.empresa && verDetalleEmpresa(selectedOferta.empresa)"
+      >
+        <div class="flex flex-col">
+          <span class="text-[9px] font-bold text-slate-500 uppercase">Publicada por</span>
+          <span class="font-bold text-sm group-hover:text-amber-400 transition-colors">{{
+            selectedOferta.empresa?.nombre
+          }}</span>
+        </div>
+        <i
+          class="pi pi-arrow-right text-xs bg-white/10 p-2 rounded-lg group-hover:bg-amber-500 transition-all"
+        ></i>
+      </div>
+    </div>
+  }
+</p-dialog>

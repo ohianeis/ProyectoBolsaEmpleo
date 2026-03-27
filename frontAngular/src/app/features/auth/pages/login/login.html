@@ -1,0 +1,112 @@
+<div class="min-h-screen bg-slate-50 flex flex-col font-sans">
+  <app-header mode="login"></app-header>
+  
+  <div class="flex-1 flex items-center justify-center p-4">
+    <div class="w-full max-w-[1100px] bg-white rounded-[2.5rem] shadow-2xl overflow-hidden flex flex-col md:flex-row border border-slate-100">
+      
+      <div class="md:w-1/2 bg-[#004494] p-12 text-white flex flex-col justify-center items-center text-center relative overflow-hidden">
+        <div class="absolute -top-10 -left-10 w-48 h-48 bg-white/5 rounded-full blur-3xl"></div>
+        <div class="absolute -bottom-10 -right-10 w-48 h-48 bg-[#F59E0B]/10 rounded-full blur-3xl"></div>
+
+        <div class="relative z-10 flex flex-col items-center">
+          <div class="w-28 h-28 bg-white rounded-3xl p-3 mb-8 shadow-xl transform rotate-2">
+            <img src="assets/img/cipBurlada.jpg" alt="Logo" class="w-full h-full object-contain">
+          </div>
+          <h1 class="text-4xl font-black tracking-tighter uppercase mb-4 leading-none text-white">
+            Portal de <span class="text-[#F59E0B]">Empleo</span>
+          </h1>
+          <div class="w-20 h-1.5 bg-[#F59E0B] rounded-full mb-6"></div>
+          <p class="text-blue-100 text-base font-medium max-w-xs mx-auto leading-relaxed opacity-90">
+            Encuentra las mejores oportunidades y conecta con empresas de Navarra.
+          </p>
+        </div>
+      </div>
+
+      <div class="md:w-1/2 p-10 md:p-16 flex flex-col justify-center">
+        <div class="mb-10 text-center md:text-left">
+          <h2 class="text-3xl font-black text-slate-800 tracking-tighter uppercase">
+            Bienvenido <span class="text-[#F59E0B]">de nuevo</span>
+          </h2>
+          <p class="mt-1 text-slate-500 font-medium">Introduce tus credenciales de acceso</p>
+        </div>
+
+        <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="space-y-6">
+          <div class="space-y-5">
+            <div class="flex flex-col gap-2">
+              <label for="email" class="text-xs font-black uppercase tracking-widest text-slate-400 ml-2">Email Corporativo</label>
+              <div class="relative">
+                <i class="pi pi-envelope absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 z-10"></i>
+                <input 
+                  id="email" 
+                  type="text" 
+                  pInputText 
+                  formControlName="email"
+                  placeholder="ejemplo@educacion.navarra.es"
+                  class="w-full pl-12! p-4! bg-slate-50 border-2 border-transparent rounded-2xl focus:border-blue-600 focus:bg-white transition-all outline-none font-medium text-slate-700 shadow-inner"
+                  [ngClass]="{'border-red-500 bg-red-50': loginForm.get('email')?.invalid && loginForm.get('email')?.touched}"
+                />
+              </div>
+              @if (loginForm.get('email')?.invalid && loginForm.get('email')?.touched) {
+                <small class="text-red-500 text-xs font-bold ml-2 animate-fade-in">
+                  Introduce un email válido.
+                </small>
+              }
+            </div>
+
+            <div class="flex flex-col gap-2">
+              <label for="password" class="text-xs font-black uppercase tracking-widest text-slate-400 ml-2">Contraseña</label>
+              <div class="relative login-password-custom-orange">
+                <i class="pi pi-lock absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 z-10"></i>
+                <p-password 
+                  id="password"
+                  formControlName="password" 
+                  [toggleMask]="true" 
+                  [feedback]="false"
+                  styleClass="w-full"
+                  inputStyleClass="w-full pl-12! p-4 bg-slate-50 border-2 border-transparent rounded-2xl focus:border-blue-600 focus:bg-white transition-all outline-none font-medium text-slate-700 shadow-inner"
+                  placeholder="••••••••"
+                ></p-password>
+              </div>
+            </div>
+          </div>
+
+          @if (errorMessage) {
+            <div class="bg-red-50 border-l-4 border-red-500 p-4 rounded-2xl animate-pulse">
+              <div class="flex items-center">
+                <i class="pi pi-exclamation-circle text-red-500 mr-3 text-lg"></i>
+                <p class="text-sm text-red-700 font-bold">{{ errorMessage }}</p>
+              </div>
+            </div>
+          }
+
+          <div>
+            <button 
+              pButton 
+              type="submit" 
+              label="Iniciar Sesión" 
+              [disabled]="loginForm.invalid"
+              class="w-full p-4 bg-[#004494] hover:bg-blue-800 text-white font-black rounded-2xl shadow-lg shadow-blue-100 transform active:scale-95 transition-all duration-150 uppercase tracking-widest text-sm"
+            >
+            </button>
+          </div>
+        </form>
+
+        <div class="text-center space-y-4 mt-10 border-t border-slate-100 pt-8">
+          <div>
+            <a href="https://ciburlada.web.educacion.navarra.es/" class="font-bold text-blue-600 hover:text-blue-800 transition-colors text-sm">
+              ¿Olvidaste tu contraseña? Contacta con el centro <i class="pi pi-external-link text-[#F59E0B]"></i>
+            </a>
+          </div>
+          <div>
+            <p class="text-sm text-slate-500 font-medium">
+              ¿No tienes una cuenta? 
+              <a routerLink="/registro" class="font-black text-[#F59E0B] hover:text-amber-600 transition-colors cursor-pointer uppercase ml-1 hover:underline">
+                Regístrate ahora
+              </a>
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>

@@ -1,0 +1,3019 @@
+{
+    "openapi": "3.0.0",
+    "info": {
+        "title": "API Bolsa de Empleo",
+        "description": "Sistema de gestión de ofertas de empleo y seguimiento de candidatos.",
+        "contact": {
+            "email": "admin@centro.com"
+        },
+        "version": "1.0.0"
+    },
+    "servers": [
+        {
+            "url": "http://localhost:8000",
+            "description": "Servidor de Desarrollo Local"
+        }
+    ],
+    "paths": {
+        "/api/admin/gestion": {
+            "get": {
+                "tags": [
+                    "Gestión Admin"
+                ],
+                "summary": "Listar usuarios administradores",
+                "operationId": "835bb8255873dffc9ddad49518e1abbb",
+                "parameters": [
+                    {
+                        "name": "rows",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "example": 10
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Listado obtenido"
+                    },
+                    "403": {
+                        "description": "No es SuperAdmin"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Gestión Admin"
+                ],
+                "summary": "Crear nuevo administrador",
+                "operationId": "5baabee64fcbe1988e5c26999e6f0ea6",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "name",
+                                    "email"
+                                ],
+                                "properties": {
+                                    "name": {
+                                        "type": "string"
+                                    },
+                                    "email": {
+                                        "type": "string"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Admin creado con clave temporal"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/admin/gestion/{id}/reset-password": {
+            "patch": {
+                "tags": [
+                    "Gestión Admin"
+                ],
+                "summary": "Resetear password de un administrador",
+                "operationId": "32bef5ed85acad786a18c3c3cdf9f0a5",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Password reseteado"
+                    },
+                    "403": {
+                        "description": "Intento de resetear al SuperAdmin o acceso no permitido"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/registro/roles": {
+            "get": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Roles disponibles para registro",
+                "operationId": "c9c23d89cef7a30e6528ce5e378bb195",
+                "responses": {
+                    "200": {
+                        "description": "Lista de roles (excluye Admin)",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        },
+        "/api/registro": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Registro de nuevo usuario",
+                "operationId": "33bd69a3842f1c227d32464488e95703",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "name",
+                                    "email",
+                                    "password",
+                                    "role"
+                                ],
+                                "properties": {
+                                    "name": {
+                                        "type": "string",
+                                        "example": "Usuario Ejemplo"
+                                    },
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email",
+                                        "example": "user@ejemplo.com"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "format": "password",
+                                        "minLength": 6
+                                    },
+                                    "role": {
+                                        "description": "2 para Empresa, 3 para Alumno",
+                                        "type": "integer",
+                                        "example": 3
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Usuario creado y token generado"
+                    },
+                    "409": {
+                        "description": "Usuario inactivo (requiere reactivación)"
+                    },
+                    "422": {
+                        "description": "Error de validación o email duplicado"
+                    }
+                }
+            }
+        },
+        "/api/login": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Inicio de sesión",
+                "operationId": "a3b306d14572d1f4bd6c064b3233e7b8",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "email",
+                                    "password"
+                                ],
+                                "properties": {
+                                    "email": {
+                                        "type": "string",
+                                        "format": "email"
+                                    },
+                                    "password": {
+                                        "type": "string",
+                                        "format": "password"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Login exitoso con token y rol"
+                    },
+                    "401": {
+                        "description": "Credenciales incorrectas"
+                    },
+                    "403": {
+                        "description": "Cuenta inactiva o pendiente de validación"
+                    }
+                }
+            }
+        },
+        "/api/logout": {
+            "post": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Cierre de sesión",
+                "operationId": "fe8f3429cd6979b3b4517e186505f9f9",
+                "responses": {
+                    "200": {
+                        "description": "Token eliminado correctamente"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/perfil-auth": {
+            "get": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Datos del usuario autenticado",
+                "operationId": "8ba04db5dc69efab4a9effbe0aad00f8",
+                "responses": {
+                    "200": {
+                        "description": "Datos de perfil"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/bajas/ejecutar": {
+            "post": {
+                "tags": [
+                    "Bajas"
+                ],
+                "summary": "Darse de baja del portal (Usuario)",
+                "description": "El usuario se desactiva a sí mismo. Valida que no tenga procesos activos.",
+                "operationId": "5efe56b3ce2350ef5be17ae32f973817",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "motivo_baja_id"
+                                ],
+                                "properties": {
+                                    "motivo_baja_id": {
+                                        "type": "integer"
+                                    },
+                                    "comentario": {
+                                        "type": "string",
+                                        "maxLength": 500
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Cuenta desactivada y sesión cerrada"
+                    },
+                    "422": {
+                        "description": "Error: Tiene ofertas o candidaturas activas"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/admin/bajas/historial": {
+            "get": {
+                "tags": [
+                    "Bajas"
+                ],
+                "summary": "Historial de bajas (Admin)",
+                "operationId": "1c88b3e7d383ae5dd2440f14f3eea3c5",
+                "parameters": [
+                    {
+                        "name": "busqueda",
+                        "in": "query",
+                        "schema": {
+                            "type": "string"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Listado paginado de usuarios inactivos"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/admin/bajas/motivos": {
+            "post": {
+                "tags": [
+                    "Bajas"
+                ],
+                "summary": "Crear nuevo motivo de baja (Admin)",
+                "operationId": "dd06f2f1c5bff6cd6005afe145551029",
+                "responses": {
+                    "201": {
+                        "description": "Motivo creado"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/admin/bajas/motivos/{id}": {
+            "delete": {
+                "tags": [
+                    "Bajas"
+                ],
+                "summary": "Eliminar o desactivar un motivo de baja",
+                "description": "Si el motivo tiene historial, solo se desactiva. Si no, se podría eliminar.",
+                "operationId": "20ec22f76a9e3b14fad07cb77b6b103c",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Acción realizada correctamente"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "patch": {
+                "tags": [
+                    "Bajas"
+                ],
+                "summary": "Actualizar un motivo de baja",
+                "operationId": "f8b4d7bec3ec9aa5854c8e121ad6c0bf",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "motivo": {
+                                        "type": "string",
+                                        "example": "Motivo actualizado"
+                                    },
+                                    "visible_alumno": {
+                                        "type": "boolean",
+                                        "example": true
+                                    },
+                                    "visible_empresa": {
+                                        "type": "boolean",
+                                        "example": false
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Motivo actualizado correctamente"
+                    },
+                    "404": {
+                        "description": "Motivo no encontrado"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/admin/bajas/forzosa/{idUsuario}": {
+            "post": {
+                "tags": [
+                    "Bajas"
+                ],
+                "summary": "Baja administrativa de un usuario",
+                "description": "Desactiva al usuario, cierra sus ofertas (si es empresa) o retira candidaturas (si es alumno).",
+                "operationId": "8687974013fa0e62b2534a0f8c46a792",
+                "parameters": [
+                    {
+                        "name": "idUsuario",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "motivo_baja_id"
+                                ],
+                                "properties": {
+                                    "motivo_baja_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    },
+                                    "comentario_baja": {
+                                        "type": "string",
+                                        "example": "Baja por incumplimiento de normas"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Usuario y procesos gestionados correctamente"
+                    },
+                    "403": {
+                        "description": "No puedes darte de baja a ti mismo"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/admin/usuarios/{idUsuario}/reactivar": {
+            "patch": {
+                "tags": [
+                    "Bajas"
+                ],
+                "summary": "Reactivar un usuario inactivo (Admin)",
+                "operationId": "dbb22ac551a7015744bb9b2f030a91f4",
+                "parameters": [
+                    {
+                        "name": "idUsuario",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Usuario reactivado y datos de baja limpiados"
+                    },
+                    "404": {
+                        "description": "Usuario no encontrado"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/admin/usuarios/{idUsuario}/reset-password": {
+            "patch": {
+                "tags": [
+                    "Bajas"
+                ],
+                "summary": "Resetear contraseña de usuario (Admin)",
+                "description": "Genera una clave de 8 caracteres y activa el flag change_pass.",
+                "operationId": "be8b08f3313e5078be07652f98c1dd09",
+                "parameters": [
+                    {
+                        "name": "idUsuario",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Clave temporal generada"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/usuarios/actualizar-password": {
+            "patch": {
+                "tags": [
+                    "Auth"
+                ],
+                "summary": "Actualizar contraseña por cambio forzoso (Usuario)",
+                "description": "Limpia el flag change_pass tras la actualización exitosa.",
+                "operationId": "a3ed360765867b193d95d3d0b2a8f751",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "password",
+                                    "password_confirmation"
+                                ],
+                                "properties": {
+                                    "password": {
+                                        "type": "string",
+                                        "format": "password",
+                                        "minLength": 6
+                                    },
+                                    "password_confirmation": {
+                                        "type": "string",
+                                        "format": "password"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Contraseña actualizada"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/cv": {
+            "get": {
+                "tags": [
+                    "CV"
+                ],
+                "summary": "Ver mi CV (Alumno)",
+                "operationId": "46cb81edb94eeeac8ae5ce4610fb9b01",
+                "responses": {
+                    "200": {
+                        "description": "Datos del CV recuperados"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "CV"
+                ],
+                "summary": "Eliminar CV",
+                "operationId": "92b50ec4a3348449f2059671c9a691d4",
+                "responses": {
+                    "200": {
+                        "description": "CV borrado de la DB y del disco"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/empresa/cv/{oferta_id}/{demandante_id}": {
+            "get": {
+                "tags": [
+                    "CV"
+                ],
+                "summary": "Ver CV de un candidato (Empresa)",
+                "description": "Solo permite el acceso si el alumno está inscrito o es sugerido para esa oferta específica.",
+                "operationId": "7c859b2b2c41c28302f6ab9778a21aaf",
+                "parameters": [
+                    {
+                        "name": "oferta_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "demandante_id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "CV obtenido"
+                    },
+                    "403": {
+                        "description": "No autorizado a ver este CV"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/cv/upload": {
+            "post": {
+                "tags": [
+                    "CV"
+                ],
+                "summary": "Subir o actualizar CV PDF",
+                "description": "Sube un archivo PDF (máx 2MB). Si ya existe uno, lo reemplaza físicamente.",
+                "operationId": "c76006751d57053dc8c2b1ab1b897441",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "multipart/form-data": {
+                            "schema": {
+                                "properties": {
+                                    "file": {
+                                        "type": "string",
+                                        "format": "binary"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Archivo guardado exitosamente"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/admin/motivos-detalles": {
+            "get": {
+                "tags": [
+                    "Detalles de Motivos"
+                ],
+                "summary": "Listado completo de motivos y detalles (Admin)",
+                "description": "Retorna la jerarquía completa de motivos con sus sub-detalles para gestión.",
+                "operationId": "1bcef441919fea287301bd22bba4847e",
+                "responses": {
+                    "200": {
+                        "description": "Listado jerárquico cargado"
+                    },
+                    "403": {
+                        "description": "No tienes permisos de administrador"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Detalles de Motivos"
+                ],
+                "summary": "Crear nuevo detalle de motivo (Admin)",
+                "operationId": "913e2bf32e62bf073595d78cba4c3440",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "nombre",
+                                    "motivo_id"
+                                ],
+                                "properties": {
+                                    "nombre": {
+                                        "type": "string",
+                                        "example": "Cubierto por otra plataforma"
+                                    },
+                                    "motivo_id": {
+                                        "type": "integer",
+                                        "example": 2
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Detalle creado"
+                    },
+                    "422": {
+                        "description": "Error de validación"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/empresa/motivos-cierre": {
+            "get": {
+                "tags": [
+                    "Detalles de Motivos"
+                ],
+                "summary": "Listar detalles activos para cierre (Empresa)",
+                "description": "Retorna los detalles disponibles para que una empresa cierre una oferta.",
+                "operationId": "3dab5d6bae3655dc8f5be357620bdff7",
+                "responses": {
+                    "200": {
+                        "description": "Detalles recuperados"
+                    },
+                    "403": {
+                        "description": "Solo accesible para empresas"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/admin/motivos-detalles/{id}": {
+            "patch": {
+                "tags": [
+                    "Detalles de Motivos"
+                ],
+                "summary": "Actualizar detalle o estado (Admin)",
+                "description": "Permite cambiar el nombre, el motivo padre o activar/desactivar el detalle.",
+                "operationId": "98c17731af2f4e3fc116db69fa41717b",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Actualizado con éxito"
+                    },
+                    "403": {
+                        "description": "Intento de modificar un motivo protegido (ID 1)"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/informes/resumen": {
+            "get": {
+                "tags": [
+                    "Informes"
+                ],
+                "summary": "Resumen general del Dashboard (Admin)",
+                "description": "Obtiene todos los contadores principales en una sola petición para optimizar la carga del frontend.",
+                "operationId": "12c3d00d99cabb462056f36850b6f42f",
+                "responses": {
+                    "200": {
+                        "description": "Resumen de estadísticas recuperado",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "properties": {
+                                                "abiertas": {
+                                                    "type": "integer",
+                                                    "example": 15
+                                                },
+                                                "cerradas": {
+                                                    "type": "integer",
+                                                    "example": 40
+                                                },
+                                                "demandantes": {
+                                                    "type": "integer",
+                                                    "example": 120
+                                                },
+                                                "contrataciones": {
+                                                    "type": "integer",
+                                                    "example": 25
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/informes/ofertasCerradas": {
+            "get": {
+                "tags": [
+                    "Informes"
+                ],
+                "summary": "Listado de ofertas finalizadas",
+                "description": "Devuelve el total y el desglose de ofertas con estado cerrado, incluyendo datos de la empresa.",
+                "operationId": "351cd30aa05114b84300b34d15ce0027",
+                "responses": {
+                    "200": {
+                        "description": "Informe de históricas generado"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/informes/ofertasAbiertas": {
+            "get": {
+                "tags": [
+                    "Informes"
+                ],
+                "summary": "Monitoreo de ofertas activas",
+                "description": "Lista todas las ofertas que actualmente están recibiendo candidatos.",
+                "operationId": "725d680d2c5dd9a5733760643f7b7676",
+                "responses": {
+                    "200": {
+                        "description": "Lista de ofertas activas recuperada"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/informes/totalDemandantes": {
+            "get": {
+                "tags": [
+                    "Informes"
+                ],
+                "summary": "Volumen total de usuarios alumnos",
+                "description": "Conteo simple de todos los demandantes registrados en el sistema.",
+                "operationId": "0dcd35c40201bb8e3194bb03e65ec830",
+                "responses": {
+                    "200": {
+                        "description": "Cifra total de demandantes obtenida"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/informes/totalEmpresas": {
+            "get": {
+                "tags": [
+                    "Informes"
+                ],
+                "summary": "Listado y conteo de empresas",
+                "description": "Devuelve el total de empresas registradas y un listado básico con sus nombres.",
+                "operationId": "e303b0445630eb606fc013a13e235ee7",
+                "responses": {
+                    "200": {
+                        "description": "Estadísticas de empresas recuperadas"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/informes/titulosEstado": {
+            "get": {
+                "tags": [
+                    "Informes"
+                ],
+                "summary": "Salud del catálogo académico",
+                "description": "Muestra el balance entre títulos activos e inactivos en el sistema.",
+                "operationId": "90369f6c42f933d2aafd518d3c3ceefb",
+                "responses": {
+                    "200": {
+                        "description": "Estado del catálogo recuperado"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/informes/empresasSinOfertas": {
+            "get": {
+                "tags": [
+                    "Informes"
+                ],
+                "summary": "Detectar empresas inactivas",
+                "description": "Lista empresas que se registraron pero nunca publicaron una oferta. Incluye email para contacto.",
+                "operationId": "53c096d505768c0ef0ecfba6953e0c0b",
+                "responses": {
+                    "200": {
+                        "description": "Informe de empresas sin actividad generado"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/informes/ofertasSinPostulantes": {
+            "get": {
+                "tags": [
+                    "Informes"
+                ],
+                "summary": "Ofertas con 0 candidatos",
+                "description": "Identifica ofertas que no han recibido inscripciones, útil para revisar requisitos demasiado exigentes.",
+                "operationId": "f361fe73856f716c499b0a1e10fabe16",
+                "responses": {
+                    "200": {
+                        "description": "Lista de ofertas sin éxito de convocatoria"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/admin/empresa/{id}": {
+            "get": {
+                "tags": [
+                    "Informes"
+                ],
+                "summary": "Detalle completo de una empresa (Admin)",
+                "description": "Recupera toda la información de una empresa, incluyendo dirección y datos de usuario.",
+                "operationId": "6230509f8dea5c16de5ffc5a1913acf1",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Detalle de empresa recuperado"
+                    },
+                    "404": {
+                        "description": "Empresa no encontrada"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/admin/oferta/{id}": {
+            "get": {
+                "tags": [
+                    "Informes"
+                ],
+                "summary": "Consultar detalle de una oferta (Admin)",
+                "operationId": "2690ef108ef11f14ad62c39c7a5cd1c8",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Detalle de oferta recuperado"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/admin/alumnos": {
+            "get": {
+                "tags": [
+                    "Informes"
+                ],
+                "summary": "Listado avanzado de alumnos (Admin)",
+                "description": "Permite buscar alumnos por nombre, email, teléfono o título académico. Incluye paginación.",
+                "operationId": "a7269509631b2503fbacf05722a99121",
+                "parameters": [
+                    {
+                        "name": "busqueda",
+                        "in": "query",
+                        "description": "Texto a buscar",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "rows",
+                        "in": "query",
+                        "description": "Filas por página",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Listado de alumnos procesado"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/admin/empresas": {
+            "get": {
+                "tags": [
+                    "Informes"
+                ],
+                "summary": "Listado avanzado de empresas (Admin)",
+                "description": "Retorna empresas validadas y activas. Permite búsqueda por nombre, CIF, email o teléfono (ignorando espacios).",
+                "operationId": "8cc5d74d12bdb83a9f55a3be151637a8",
+                "parameters": [
+                    {
+                        "name": "busqueda",
+                        "in": "query",
+                        "description": "Texto a buscar (Nombre, CIF, Email, Teléfono)",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "rows",
+                        "in": "query",
+                        "description": "Cantidad de registros por página",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "default": 10
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Listado de empresas paginado"
+                    },
+                    "500": {
+                        "description": "Error de servidor (Logueado internamente)"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/admin/alumno/expediente/{id}": {
+            "get": {
+                "tags": [
+                    "Informes"
+                ],
+                "summary": "Ver expediente detallado del alumno (Admin)",
+                "description": "Obtiene toda la información académica y de contacto de un alumno específico.",
+                "operationId": "48fdd0ffc6f0cf39dfba859fbe72ed24",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Expediente cargado con éxito"
+                    },
+                    "404": {
+                        "description": "Alumno no encontrado"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/informes/especiales/{tipo}": {
+            "get": {
+                "tags": [
+                    "Informes"
+                ],
+                "summary": "Generar reportes avanzados para exportación",
+                "description": "Obtiene conjuntos de datos complejos según el tipo solicitado. Tipos disponibles: ALU_FULL, EMP_INACTIVAS, OFE_VACIAS, OFE_HISTORICO, ALU_TITULACION, OFE_EXITO, BRECHA_TALENTO, LEAD_TIME.",
+                "operationId": "76cab2b9394708301010e6b53d5266bf",
+                "parameters": [
+                    {
+                        "name": "tipo",
+                        "in": "path",
+                        "description": "Código del reporte a generar",
+                        "required": true,
+                        "schema": {
+                            "type": "string",
+                            "enum": [
+                                "ALU_FULL",
+                                "EMP_INACTIVAS",
+                                "OFE_VACIAS",
+                                "OFE_HISTORICO",
+                                "ALU_TITULACION",
+                                "OFE_EXITO",
+                                "BRECHA_TALENTO",
+                                "LEAD_TIME"
+                            ]
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Datos del reporte listos para procesar"
+                    },
+                    "400": {
+                        "description": "Tipo de reporte no válido"
+                    },
+                    "500": {
+                        "description": "Error en el procesamiento de datos complejos"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/ofertas": {
+            "get": {
+                "tags": [
+                    "Ofertas"
+                ],
+                "summary": "Listar ofertas (Empresa o Alumno)",
+                "operationId": "ce584e8b716b3be1fd19541c498f5e40",
+                "parameters": [
+                    {
+                        "name": "estado",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Lista de ofertas obtenida",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean"
+                                        },
+                                        "data": {
+                                            "type": "object"
+                                        },
+                                        "counts": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "No autenticado"
+                    },
+                    "500": {
+                        "description": "Error de servidor"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Ofertas/Empresa"
+                ],
+                "summary": "Crear nueva oferta",
+                "operationId": "f81dc87a06f2e838183b2183908724a3",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "nombre": {
+                                        "type": "string"
+                                    },
+                                    "observacion": {
+                                        "type": "string"
+                                    },
+                                    "tipoContrato": {
+                                        "type": "string"
+                                    },
+                                    "horario": {
+                                        "type": "string"
+                                    },
+                                    "nPuestos": {
+                                        "type": "integer"
+                                    },
+                                    "familia_id": {
+                                        "type": "integer"
+                                    },
+                                    "titulo": {
+                                        "type": "array",
+                                        "items": {
+                                            "type": "integer"
+                                        }
+                                    },
+                                    "incorporacion": {
+                                        "type": "string",
+                                        "format": "date"
+                                    },
+                                    "esAnonima": {
+                                        "type": "boolean"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Creada",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "Ya existe"
+                    },
+                    "422": {
+                        "description": "Error validación"
+                    },
+                    "500": {
+                        "description": "Error servidor"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/ofertas/{oferta}": {
+            "get": {
+                "tags": [
+                    "Ofertas"
+                ],
+                "summary": "Ver detalle de una oferta",
+                "operationId": "7e9a1ea29be79976d9c9437ece2ad066",
+                "parameters": [
+                    {
+                        "name": "oferta",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Detalle de oferta",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "data": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "409": {
+                        "description": "No cumple requisitos"
+                    },
+                    "404": {
+                        "description": "No encontrada"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/ofertas/{id}/edit": {
+            "get": {
+                "tags": [
+                    "Ofertas/Empresa"
+                ],
+                "summary": "Cargar datos para editar",
+                "operationId": "43f833add60de9a199c0e0c886582e89",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Datos cargados",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "No encontrada"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/ofertas/{id}": {
+            "put": {
+                "tags": [
+                    "Ofertas/Empresa"
+                ],
+                "summary": "Actualizar oferta",
+                "operationId": "dc05d99e91a3b95e28614797143fcdd6",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "nombre": {
+                                        "type": "string"
+                                    },
+                                    "observacion": {
+                                        "type": "string"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Actualizada"
+                    },
+                    "404": {
+                        "description": "No encontrada"
+                    },
+                    "500": {
+                        "description": "Error servidor"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/ofertas/{id}/anonimato": {
+            "patch": {
+                "tags": [
+                    "Ofertas/Empresa"
+                ],
+                "summary": "Alternar anonimato",
+                "operationId": "1045bb0bad9c5a2eaa2801ac5ebfdf29",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Estado cambiado"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/ofertas/{oferta}/apuntarse": {
+            "post": {
+                "tags": [
+                    "Ofertas/Demandante"
+                ],
+                "summary": "Inscribir alumno en oferta",
+                "operationId": "fa274bfdec82022b37a47367d43cd453",
+                "parameters": [
+                    {
+                        "name": "oferta",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Inscrito correctamente"
+                    },
+                    "422": {
+                        "description": "No cumple requisitos o ya inscrito"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/ofertas/{oferta}/desapuntarse": {
+            "delete": {
+                "tags": [
+                    "Ofertas/Demandante"
+                ],
+                "summary": "Retirar candidatura",
+                "operationId": "41a99bb77d162568a3331cec35b971df",
+                "parameters": [
+                    {
+                        "name": "oferta",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Candidatura retirada"
+                    },
+                    "404": {
+                        "description": "No inscrito"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/ofertas/inscritas/listado": {
+            "get": {
+                "tags": [
+                    "Ofertas/Demandante"
+                ],
+                "summary": "Listado de mis inscripciones",
+                "description": "Retorna ofertas filtradas por tab (activas, conseguidas, retiradas, finalizadas) con lógica de anonimato aplicada.",
+                "operationId": "443725a913518f087c624ba1ec86f7f4",
+                "parameters": [
+                    {
+                        "name": "tab",
+                        "in": "query",
+                        "required": false,
+                        "schema": {
+                            "type": "string",
+                            "default": "activas"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Lista paginada de ofertas"
+                    },
+                    "500": {
+                        "description": "Error de servidor"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/ofertas/{oferta}/candidatos": {
+            "get": {
+                "tags": [
+                    "Ofertas/Empresa"
+                ],
+                "summary": "Listar candidatos inscritos en una oferta",
+                "description": "Retorna una lista paginada de demandantes inscritos. Incluye usuarios activos y aquellos adjudicados históricamente.",
+                "operationId": "e2cd9125601eff45d23c4501628ce76b",
+                "parameters": [
+                    {
+                        "name": "oferta",
+                        "in": "path",
+                        "description": "ID de la oferta",
+                        "required": true,
+                        "schema": {
+                            "type": "integer",
+                            "example": 5
+                        }
+                    },
+                    {
+                        "name": "rows",
+                        "in": "query",
+                        "description": "Número de filas por página",
+                        "required": false,
+                        "schema": {
+                            "type": "integer",
+                            "example": 10
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Operación exitosa",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Candidatos inscritos recuperados con éxito"
+                                        },
+                                        "data": {
+                                            "description": "Paginación de Laravel",
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "No autorizado"
+                    },
+                    "500": {
+                        "description": "Error interno"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/ofertas/{oferta}/candidatos/{demandante}": {
+            "get": {
+                "tags": [
+                    "Ofertas/Empresa"
+                ],
+                "summary": "Detalle completo de un candidato",
+                "description": "Muestra el perfil detallado. Si el usuario está de baja, solo es visible si fue adjudicado y está dentro del periodo de gracia de 6 meses.",
+                "operationId": "11fc1e06a25ebd0484a792eb2c6d439d",
+                "parameters": [
+                    {
+                        "name": "oferta",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "demandante",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Perfil del candidato",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "id": {
+                                            "type": "integer"
+                                        },
+                                        "nombre": {
+                                            "type": "string"
+                                        },
+                                        "situacion_nombre": {
+                                            "type": "string"
+                                        },
+                                        "es_historico": {
+                                            "description": "Indica si el usuario ya no está activo",
+                                            "type": "boolean"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "403": {
+                        "description": "Acceso denegado por falta de requisitos o baja del sistema"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/ofertas/{oferta}/noInscritos": {
+            "get": {
+                "tags": [
+                    "Ofertas/Empresa"
+                ],
+                "summary": "Candidatos elegibles no inscritos",
+                "operationId": "b8a4008835432526d8673e28633325ee",
+                "parameters": [
+                    {
+                        "name": "oferta",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "per_page",
+                        "in": "query",
+                        "schema": {
+                            "type": "integer",
+                            "example": 6
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Lista de candidatos sugeridos",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "data": {
+                                            "description": "Paginación de candidatos",
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "500": {
+                        "description": "Error de servidor"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/ofertas/{oferta}/candidatos/{demandante}/inscribir": {
+            "post": {
+                "tags": [
+                    "Ofertas/Empresa"
+                ],
+                "summary": "Inscribir candidato manualmente",
+                "operationId": "815689c4789421ecf22d2257c6dcdf75",
+                "parameters": [
+                    {
+                        "name": "oferta",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "demandante",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Inscrito con éxito"
+                    },
+                    "403": {
+                        "description": "No cumple requisitos de titulación"
+                    },
+                    "409": {
+                        "description": "Ya está inscrito"
+                    },
+                    "500": {
+                        "description": "Error de servidor"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/ofertas/{oferta}/cerrar": {
+            "patch": {
+                "tags": [
+                    "Ofertas/Empresa"
+                ],
+                "summary": "Cierre manual de oferta",
+                "operationId": "f758dbffdb767ad9bc59e7e4d8a3761e",
+                "parameters": [
+                    {
+                        "name": "oferta",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "detalle_motivo_id": {
+                                        "type": "integer",
+                                        "example": 1
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Cerrada correctamente"
+                    },
+                    "409": {
+                        "description": "Ya estaba cerrada"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/ofertas/{oferta}/asignar/{demandante}": {
+            "patch": {
+                "tags": [
+                    "Ofertas/Empresa"
+                ],
+                "summary": "Adjudicar plaza a candidato",
+                "description": "Asigna la vacante. Si se cubren todos los puestos, la oferta se cierra automáticamente.",
+                "operationId": "08a259516beafb8b27715064f2d4f279",
+                "parameters": [
+                    {
+                        "name": "oferta",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "demandante",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Candidato asignado con éxito"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/ofertas/{oferta}/candidatos/{demandante}/seguimiento": {
+            "patch": {
+                "tags": [
+                    "Ofertas/Empresa"
+                ],
+                "summary": "Gestionar seguimiento de candidato",
+                "operationId": "a878680096b5d29c69d3e9d250eb714b",
+                "parameters": [
+                    {
+                        "name": "oferta",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    },
+                    {
+                        "name": "demandante",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "revisado": {
+                                        "type": "boolean"
+                                    },
+                                    "estado_candidato_id": {
+                                        "type": "integer"
+                                    },
+                                    "notas_reclutador": {
+                                        "type": "string",
+                                        "maxLength": 1000
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "200": {
+                        "description": "Seguimiento actualizado"
+                    },
+                    "422": {
+                        "description": "Error de validación"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/ofertas/estados-candidatos": {
+            "get": {
+                "tags": [
+                    "Ofertas/Empresa"
+                ],
+                "summary": "Listar estados posibles de candidatos",
+                "operationId": "a51b136787395b06446906ae09e8f0a9",
+                "responses": {
+                    "200": {
+                        "description": "Lista de estados",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/perfil": {
+            "get": {
+                "tags": [
+                    "Perfil"
+                ],
+                "summary": "Obtener perfil del usuario",
+                "operationId": "getPerfilDetallado",
+                "responses": {
+                    "200": {
+                        "description": "Éxito",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean",
+                                            "example": true
+                                        },
+                                        "message": {
+                                            "type": "string",
+                                            "example": "Perfil cargado"
+                                        },
+                                        "data": {
+                                            "type": "object",
+                                            "nullable": true
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "No autenticado"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/perfil/direccion": {
+            "post": {
+                "tags": [
+                    "Perfil"
+                ],
+                "summary": "Guardar o actualizar dirección",
+                "operationId": "d105ef4335bd79bf94a6e976120ce39b",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "linea1",
+                                    "ciudad",
+                                    "provincia",
+                                    "codigoPostal",
+                                    "visible"
+                                ],
+                                "properties": {
+                                    "linea1": {
+                                        "type": "string"
+                                    },
+                                    "linea2": {
+                                        "type": "string",
+                                        "nullable": true
+                                    },
+                                    "ciudad": {
+                                        "type": "string"
+                                    },
+                                    "provincia": {
+                                        "type": "string"
+                                    },
+                                    "codigoPostal": {
+                                        "type": "string"
+                                    },
+                                    "visible": {
+                                        "type": "boolean"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Creado"
+                    },
+                    "200": {
+                        "description": "Actualizado"
+                    },
+                    "422": {
+                        "description": "Error validación"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/perfil/editar": {
+            "patch": {
+                "tags": [
+                    "Perfil"
+                ],
+                "summary": "Actualizar datos del perfil",
+                "operationId": "d748d8cacbe3cc92233fa0e30b1fa57a",
+                "requestBody": {
+                    "required": true,
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "nombre": {
+                                        "type": "string"
+                                    },
+                                    "cif": {
+                                        "type": "string",
+                                        "nullable": true
+                                    },
+                                    "localidad": {
+                                        "type": "string",
+                                        "nullable": true
+                                    },
+                                    "telefono": {
+                                        "type": "string",
+                                        "nullable": true
+                                    },
+                                    "experienciaLaboral": {
+                                        "type": "string",
+                                        "nullable": true
+                                    },
+                                    "situacion": {
+                                        "type": "integer",
+                                        "nullable": true
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Actualizado correctamente"
+                    },
+                    "422": {
+                        "description": "Error validación"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/perfil/situaciones": {
+            "get": {
+                "tags": [
+                    "Perfil"
+                ],
+                "summary": "Listar situaciones",
+                "operationId": "f15fe603fd120f22058a66e9485fe70a",
+                "responses": {
+                    "200": {
+                        "description": "Lista de situaciones",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "type": "array",
+                                    "items": {
+                                        "type": "object"
+                                    }
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/alumno/stats": {
+            "get": {
+                "tags": [
+                    "Dashboard Alumno"
+                ],
+                "summary": "Obtener estadísticas del alumno",
+                "operationId": "2c3631d62cfcae8e202bab265f4334bb",
+                "responses": {
+                    "200": {
+                        "description": "Estadísticas recuperadas",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "success": {
+                                            "type": "boolean"
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "data": {
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "404": {
+                        "description": "No encontrado"
+                    },
+                    "500": {
+                        "description": "Error servidor"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/empresa/stats": {
+            "get": {
+                "tags": [
+                    "Dashboard Empresa"
+                ],
+                "summary": "Obtener estadísticas del dashboard",
+                "operationId": "fb582520c9db9a1421583ae3abb572a2",
+                "responses": {
+                    "200": {
+                        "description": "Estadísticas obtenidas",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "properties": {
+                                                "ofertas_activas": {
+                                                    "type": "integer"
+                                                },
+                                                "total_cerradas": {
+                                                    "type": "integer"
+                                                },
+                                                "cerradas_con_exito": {
+                                                    "type": "integer"
+                                                },
+                                                "candidatos_nuevos": {
+                                                    "type": "integer"
+                                                },
+                                                "ofertas_con_pendientes": {
+                                                    "type": "array",
+                                                    "items": {
+                                                        "type": "object"
+                                                    }
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    },
+                    "401": {
+                        "description": "No autenticado"
+                    },
+                    "500": {
+                        "description": "Error de servidor"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/titulos": {
+            "get": {
+                "tags": [
+                    "Títulos"
+                ],
+                "summary": "Listar todos los títulos",
+                "operationId": "67e5169604282b92da35b9bb185e87ed",
+                "responses": {
+                    "200": {
+                        "description": "Lista recuperada con éxito.",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "message": {
+                                            "type": "string"
+                                        },
+                                        "data": {
+                                            "type": "array",
+                                            "items": {
+                                                "properties": {
+                                                    "id": {
+                                                        "type": "integer"
+                                                    },
+                                                    "titulo": {
+                                                        "type": "string"
+                                                    },
+                                                    "estado": {
+                                                        "type": "string"
+                                                    },
+                                                    "nivel": {
+                                                        "type": "string"
+                                                    },
+                                                    "familia": {
+                                                        "type": "string"
+                                                    }
+                                                },
+                                                "type": "object"
+                                            }
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Títulos"
+                ],
+                "summary": "Crear nuevo título",
+                "operationId": "9e95c555b4f1cc8d28775e8f298b12fb",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "required": [
+                                    "nombre",
+                                    "nivel",
+                                    "familia",
+                                    "centro"
+                                ],
+                                "properties": {
+                                    "nombre": {
+                                        "type": "string"
+                                    },
+                                    "nivel": {
+                                        "type": "integer"
+                                    },
+                                    "familia": {
+                                        "type": "integer"
+                                    },
+                                    "centro": {
+                                        "type": "integer"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Creado."
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/titulos/niveles/listado": {
+            "get": {
+                "tags": [
+                    "Títulos"
+                ],
+                "summary": "Obtener niveles educativos",
+                "operationId": "bc96f957be681037d0753d42d1c3cd6d",
+                "responses": {
+                    "200": {
+                        "description": "Niveles recuperados."
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/titulos/{titulo}": {
+            "get": {
+                "tags": [
+                    "Títulos"
+                ],
+                "summary": "Ver detalle de un título",
+                "operationId": "d5aa77926109a10d8b5534f3a04de3ae",
+                "parameters": [
+                    {
+                        "name": "titulo",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Detalle obtenido."
+                    },
+                    "404": {
+                        "description": "No encontrado."
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "delete": {
+                "tags": [
+                    "Títulos"
+                ],
+                "summary": "Desactivar título",
+                "operationId": "472b6128e43f9fbd31c95bfb27db89ff",
+                "parameters": [
+                    {
+                        "name": "titulo",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Desactivado."
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "patch": {
+                "tags": [
+                    "Títulos"
+                ],
+                "summary": "Actualizar título existente",
+                "operationId": "1b87e47afd3af002fdb04efa72226977",
+                "parameters": [
+                    {
+                        "name": "titulo",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Actualizado."
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/titulos/activos": {
+            "get": {
+                "tags": [
+                    "Títulos"
+                ],
+                "summary": "Listar solo títulos activos",
+                "operationId": "b4da2f8499d782770df4e119ef7d2483",
+                "responses": {
+                    "200": {
+                        "description": "Éxito."
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/titulos/demandante": {
+            "get": {
+                "tags": [
+                    "Títulos-Demandante"
+                ],
+                "summary": "Ver mis títulos (Demandante)",
+                "operationId": "4f3132256003988643ad399d5f0e4888",
+                "responses": {
+                    "200": {
+                        "description": "Lista."
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "post": {
+                "tags": [
+                    "Títulos-Demandante"
+                ],
+                "summary": "Vincular títulos a un perfil de demandante",
+                "operationId": "a2f4311be37b43c54d41eca89735ad85",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "titulos": {
+                                        "type": "array",
+                                        "items": {
+                                            "properties": {
+                                                "id": {
+                                                    "type": "integer"
+                                                },
+                                                "centro": {
+                                                    "type": "string"
+                                                },
+                                                "anio": {
+                                                    "type": "integer"
+                                                },
+                                                "cursando": {
+                                                    "type": "boolean"
+                                                }
+                                            },
+                                            "type": "object"
+                                        }
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Vinculados."
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/titulos/demandante/{id}": {
+            "delete": {
+                "tags": [
+                    "Títulos-Demandante"
+                ],
+                "summary": "Eliminar un título del demandante",
+                "operationId": "49944c87e96dd57f7f2b7d12db25072f",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "201": {
+                        "description": "Eliminado."
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/familias": {
+            "get": {
+                "tags": [
+                    "Configuración"
+                ],
+                "summary": "Listado familias",
+                "operationId": "65b53a4c7643afd87db680024e8d7b1e",
+                "responses": {
+                    "200": {
+                        "description": "Éxito."
+                    }
+                }
+            },
+            "post": {
+                "tags": [
+                    "Configuración"
+                ],
+                "summary": "Crear familia",
+                "operationId": "734c1d05d17b1768ec3cae2c931ae70f",
+                "requestBody": {
+                    "content": {
+                        "application/json": {
+                            "schema": {
+                                "properties": {
+                                    "nombre": {
+                                        "type": "string"
+                                    }
+                                },
+                                "type": "object"
+                            }
+                        }
+                    }
+                },
+                "responses": {
+                    "201": {
+                        "description": "Creada."
+                    }
+                }
+            }
+        },
+        "/api/familias/{id}": {
+            "put": {
+                "tags": [
+                    "Configuración"
+                ],
+                "summary": "Actualizar familia",
+                "operationId": "da4f32f15a5199e8b52e114778275f6f",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Éxito."
+                    }
+                }
+            },
+            "delete": {
+                "tags": [
+                    "Configuración"
+                ],
+                "summary": "Inactivar familia",
+                "operationId": "b592a34506187b6395471224606c6026",
+                "parameters": [
+                    {
+                        "name": "id",
+                        "in": "path",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Éxito."
+                    }
+                }
+            }
+        },
+        "/api/usuarios/validaciones": {
+            "get": {
+                "tags": [
+                    "Validaciones"
+                ],
+                "summary": "Listar usuarios pendientes de validación",
+                "operationId": "f1cdf25e65c47887a58a3c335db0a81f",
+                "parameters": [
+                    {
+                        "name": "busqueda",
+                        "in": "query",
+                        "description": "Filtrar por nombre o email",
+                        "schema": {
+                            "type": "string"
+                        }
+                    },
+                    {
+                        "name": "rows",
+                        "in": "query",
+                        "description": "Número de registros por página",
+                        "schema": {
+                            "type": "integer",
+                            "default": 10
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Listado obtenido correctamente",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "object"
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/usuarios/validaciones/{user}": {
+            "delete": {
+                "tags": [
+                    "Validaciones"
+                ],
+                "summary": "Rechazar y eliminar usuario",
+                "operationId": "f614d5cd06878158d56e57cfe8b5a816",
+                "parameters": [
+                    {
+                        "name": "user",
+                        "in": "path",
+                        "description": "ID del usuario",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Eliminado correctamente"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            },
+            "patch": {
+                "tags": [
+                    "Validaciones"
+                ],
+                "summary": "Validar usuario y crear perfil",
+                "operationId": "cd032e629591157fe794ef0306c02af1",
+                "parameters": [
+                    {
+                        "name": "user",
+                        "in": "path",
+                        "description": "ID del usuario",
+                        "required": true,
+                        "schema": {
+                            "type": "integer"
+                        }
+                    }
+                ],
+                "responses": {
+                    "200": {
+                        "description": "Validado correctamente"
+                    },
+                    "404": {
+                        "description": "No encontrado"
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        },
+        "/api/usuarios/validaciones/pendientes": {
+            "get": {
+                "tags": [
+                    "Validaciones"
+                ],
+                "summary": "Contar validaciones pendientes",
+                "operationId": "aab29ee12056a04e67acdc58e52f26db",
+                "responses": {
+                    "200": {
+                        "description": "Conteo obtenido",
+                        "content": {
+                            "application/json": {
+                                "schema": {
+                                    "properties": {
+                                        "data": {
+                                            "type": "integer",
+                                            "example": 5
+                                        },
+                                        "message": {
+                                            "type": "string"
+                                        }
+                                    },
+                                    "type": "object"
+                                }
+                            }
+                        }
+                    }
+                },
+                "security": [
+                    {
+                        "sanctum": []
+                    }
+                ]
+            }
+        }
+    },
+    "components": {
+        "securitySchemes": {
+            "sanctum": {
+                "type": "http",
+                "description": "Enter token in format (Bearer <token>)",
+                "scheme": "bearer",
+                "bearerFormat": "JWT",
+                "name": "Authorization",
+                "in": "header",
+                "example": "Bearer 19|tBfCzyfhD1Ib3VA5HPyHfR6CjrIoyT5VPq7s0mMnb19cdfbe"
+            }
+        }
+    },
+    "tags": [
+        {
+            "name": "Gestión Admin",
+            "description": "Operaciones exclusivas del SuperAdmin para el control de cuentas de administradores"
+        },
+        {
+            "name": "Auth",
+            "description": "Operaciones de autenticación y registro"
+        },
+        {
+            "name": "Bajas",
+            "description": "Gestión de motivos, autogestión de bajas y auditoría administrativa"
+        },
+        {
+            "name": "CV",
+            "description": "Gestión de archivos de Currículum en PDF"
+        },
+        {
+            "name": "Detalles de Motivos",
+            "description": "Gestión de sub-categorías para el cierre de ofertas"
+        },
+        {
+            "name": "Informes",
+            "description": "Estadísticas y reportes del sistema para el Dashboard de Admin"
+        },
+        {
+            "name": "Ofertas",
+            "description": "Gestión de ofertas de trabajo"
+        },
+        {
+            "name": "Perfil",
+            "description": "Operaciones relacionadas con el perfil de usuario, empresa y demandante"
+        },
+        {
+            "name": "Dashboard Alumno",
+            "description": "Estadísticas y métricas para alumnos"
+        },
+        {
+            "name": "Dashboard Empresa",
+            "description": "Estadísticas y métricas para empresas"
+        },
+        {
+            "name": "Títulos",
+            "description": "Endpoints para la gestión de títulos académicos"
+        },
+        {
+            "name": "Validaciones",
+            "description": "Gestión de aprobación de nuevos usuarios por parte del centro"
+        },
+        {
+            "name": "Ofertas/Empresa",
+            "description": "Ofertas/Empresa"
+        },
+        {
+            "name": "Ofertas/Demandante",
+            "description": "Ofertas/Demandante"
+        },
+        {
+            "name": "Títulos-Demandante",
+            "description": "Títulos-Demandante"
+        },
+        {
+            "name": "Configuración",
+            "description": "Configuración"
+        }
+    ]
+}

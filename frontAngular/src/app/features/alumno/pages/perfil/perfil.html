@@ -1,0 +1,167 @@
+<p-toast></p-toast>
+
+<div class="p-6 bg-slate-50 min-h-screen">
+  <div class="max-w-6xl mx-auto">
+    @if (loading) {
+      <div class="flex flex-col gap-6">
+        <p-skeleton width="40%" height="3rem" class="mb-4"></p-skeleton>
+        <p-skeleton height="30rem" borderRadius="20px"></p-skeleton>
+      </div>
+    } @else {
+      <div class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
+        <div>
+          <h1 class="text-5xl font-black text-slate-900 tracking-tight mb-2">{{ perfil?.nombre }}</h1>
+          <div class="flex items-center gap-3">
+            <p-tag [value]="perfil?.situacion?.situacion" severity="secondary" class="text-md bg-sky-700! text-white! text-lg! font-bold uppercase"></p-tag>
+            <span class="text-slate-400">|</span>
+            <span class="text-slate-500 font-medium text-lg"><i class="pi pi-map-marker text-xl! mr-1"></i>{{ perfil?.direccion?.ciudad }}</span>
+          </div>
+        </div>
+        
+        <div class="flex items-center gap-2 group cursor-pointer" (click)="displayPreview = true">
+          <div class="w-8 h-8 rounded-full bg-emerald-100 flex items-center justify-center group-hover:bg-emerald-500 transition-colors">
+            <i class="pi pi-eye text-xl! text-emerald-600 group-hover:text-white "></i>
+          </div>
+          <span class="text-md font-bold text-slate-500 group-hover:text-emerald-600 transition-colors">¿Cómo te ven las empresas?</span>
+        </div>
+      </div>
+
+      <div class="bg-white p-10 rounded-[2.5rem] shadow-sm border border-slate-100 mb-8">
+        <div class="flex items-center gap-3 mb-6">
+          <div class="w-12 h-12 bg-indigo-50 text-indigo-500 rounded-2xl flex items-center justify-center"><i class="pi pi-user-edit text-2xl"></i></div>
+          <h3 class="text-md font-black text-slate-400 uppercase tracking-[0.2em] m-0">Perfil Profesional</h3>
+        </div>
+        <div class="text-slate-600 text-xl leading-relaxed">
+          {{ perfil?.experienciaLaboral || 'Escribe aquí tu presentación profesional...' }}
+        </div>
+      </div>
+
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-8">
+        <div class="lg:col-span-4 flex flex-col gap-6">
+          <app-perfil-info [perfil]="perfil" (onEditar)="visibleDrawerPerfil = true"></app-perfil-info>
+          
+          <app-gestion-cv [miCv]="miCv" (onSubir)="onSubirCv($event)" (onBorrar)="onBorrarCv()"></app-gestion-cv>
+          
+          <app-direccion-card [direccion]="perfil?.direccion" (onEditar)="visibleDrawerDireccion = true"></app-direccion-card>
+        </div>
+
+        <div class="lg:col-span-8 flex flex-col gap-6">
+          <app-formacion-academica
+            [misTitulos]="misTitulos" 
+            [familias]="familias" 
+            [titulosDisponibles]="titulosDisponibles"
+            (onEliminar)="borrarTitulo($event)"
+            (onGuardar)="guardarNuevoTitulo($event)">
+          </app-formacion-academica>
+
+          <div class="bg-red-50 p-6 rounded-4xlborder border-red-100 flex items-center justify-between">
+            <div class="max-w-md">
+              <h3 class="text-[10px] font-black text-red-400 uppercase tracking-[0.2em] mb-1">Zona de Peligro</h3>
+              <p class="text-xs text-red-600">Si te das de baja, tu perfil dejará de ser visible.</p>
+            </div>
+            <app-boton-baja></app-boton-baja>
+          </div>
+        </div>
+      </div>
+    }
+  </div>
+</div>
+
+<app-perfil-dialog
+[visible]="displayPreview"
+  (onHide)="displayPreview = false" 
+  [perfil]="perfil"
+  [misTitulos]="misTitulos"
+  [miCv]="miCv">
+</app-perfil-dialog>
+
+<p-drawer 
+  [(visible)]="visibleDrawerPerfil" 
+  position="right" 
+  styleClass="w-full md:w-[50rem]!" 
+  header="Editar Perfil">
+  
+  @if (perfil) {
+    <div class="flex flex-col gap-6 p-6">
+      <div class="flex flex-col gap-2">
+        <label class="font-bold text-sm text-slate-600">Nombre</label>
+        <input pInputText [(ngModel)]="perfil.nombre" class="rounded-xl p-3 border-slate-200" />
+      </div>
+      
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="flex flex-col gap-2">
+          <label class="font-bold text-sm text-slate-600">Teléfono</label>
+          <input pInputText [(ngModel)]="perfil.telefono" class="rounded-xl p-3 border-slate-200" />
+        </div>
+        <div class="flex flex-col gap-2">
+          <label class="font-bold text-sm text-slate-600">Situación</label>
+          <p-select 
+            [options]="situaciones" 
+            [(ngModel)]="perfil.situacione_id" 
+            optionLabel="situacion" 
+            optionValue="id" 
+            [fluid]="true"
+            styleClass="rounded-xl border-slate-200">
+          </p-select>
+        </div>
+      </div>
+
+      <div class="flex flex-col gap-2">
+        <label class="font-bold text-sm text-slate-600">Experiencia</label>
+        <textarea pTextarea [(ngModel)]="perfil.experienciaLaboral" rows="8" class="rounded-xl p-3 border-slate-200"></textarea>
+      </div>
+
+      <p-button 
+        label="Guardar Cambios" 
+        severity="success" 
+        (click)="actualizarPerfil()" 
+        styleClass="w-full py-4 rounded-2xl font-bold shadow-lg shadow-emerald-100">
+      </p-button>
+    </div>
+  }
+</p-drawer>
+
+<p-drawer 
+  [(visible)]="visibleDrawerDireccion" 
+  position="right" 
+  styleClass="w-full md:w-[40rem]!" 
+  header="Ubicación">
+  
+  <form [formGroup]="direccionForm" class="flex flex-col gap-6 p-6">
+    <div class="flex flex-col gap-2">
+      <label class="font-bold text-sm text-slate-600">Calle / Dirección</label>
+      <input pInputText formControlName="linea1" placeholder="Ej: Calle Mayor 123" class="rounded-xl p-3 border-slate-200" />
+    </div>
+
+    <div class="grid grid-cols-2 gap-4">
+      <div class="flex flex-col gap-2">
+        <label class="font-bold text-sm text-slate-600">Ciudad</label>
+        <input pInputText formControlName="ciudad" class="rounded-xl p-3 border-slate-200" />
+      </div>
+      <div class="flex flex-col gap-2">
+        <label class="font-bold text-sm text-slate-600">Código Postal</label>
+        <input pInputText formControlName="codigoPostal" class="rounded-xl p-3 border-slate-200" />
+      </div>
+    </div>
+
+    <div class="flex flex-col gap-2">
+      <label class="font-bold text-sm text-slate-600">Provincia</label>
+      <input pInputText formControlName="provincia" class="rounded-xl p-3 border-slate-200" />
+    </div>
+
+    <div class="flex items-center justify-between p-4 bg-slate-50 rounded-2xl border border-slate-100">
+      <div class="flex flex-col">
+        <span class="font-bold text-slate-700">Visibilidad</span>
+        <span class="text-xs text-slate-400 font-medium italic">Permitir que las empresas vean mi ubicación</span>
+      </div>
+      <input type="checkbox" formControlName="visible" class="w-6 h-6 accent-emerald-500" />
+    </div>
+
+    <p-button 
+      label="Actualizar Ubicación" 
+      severity="success" 
+      (click)="actualizarDireccion()" 
+      styleClass="w-full py-4 rounded-2xl font-bold shadow-lg shadow-emerald-100">
+    </p-button>
+  </form>
+</p-drawer>

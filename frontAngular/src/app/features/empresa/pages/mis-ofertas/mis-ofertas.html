@@ -1,0 +1,130 @@
+<p-toast></p-toast>
+
+<div class="p-6 max-w-[1000px] mx-auto animate-fadein text-left">
+  <div class="mb-10 flex justify-between items-end">
+    <div>
+      <h1 class="text-4xl font-black text-slate-800 tracking-tight">Mis Ofertas</h1>
+      <p class="text-slate-500 font-medium italic">
+        Gestiona tus procesos de selección y encuentra el talento ideal
+      </p>
+    </div>
+    <button pButton 
+            label="Nueva Oferta" 
+            icon="pi pi-plus" 
+            class="p-button-success rounded-2xl font-black shadow-lg py-3 px-5"
+            [routerLink]="['/empresa/nueva-oferta']">
+    </button>
+  </div>
+
+ <p-tabs [value]="0" (valueChange)="onTabChange($event)">
+    <p-tablist>
+      <p-tab [value]="0" class="font-bold uppercase text-xs tracking-widest">
+        Activas ({{ countAbiertas }})
+      </p-tab>
+      <p-tab [value]="1" class="font-bold uppercase text-xs tracking-widest opacity-60">
+        Historial ({{ countCerradas }})
+      </p-tab>
+    </p-tablist>
+
+    <p-tabpanels>
+      <p-tabpanel [value]="0">
+        <div class="flex flex-col gap-6 mt-6">
+          @if (cargando) {
+            <ng-container *ngTemplateOutlet="skeletonLoad"></ng-container>
+          } @else {
+            @for (oferta of listadoOfertas; track oferta.id) {
+              <ng-container *ngTemplateOutlet="tarjetaOferta; context: { $implicit: oferta, abierta: true }"></ng-container>
+            } @empty {
+              <div class="text-center py-20 bg-slate-50 rounded-[2.5rem] border-2 border-dashed border-slate-200 text-slate-400 italic font-medium">
+                No tienes ofertas publicadas actualmente.
+              </div>
+            }
+          }
+        </div>
+      </p-tabpanel>
+
+      <p-tabpanel [value]="1">
+        <div class="flex flex-col gap-6 mt-6 opacity-75">
+          @if (cargando) {
+            <ng-container *ngTemplateOutlet="skeletonLoad"></ng-container>
+          } @else {
+            @for (oferta of listadoOfertas; track oferta.id) {
+              <ng-container *ngTemplateOutlet="tarjetaOferta; context: { $implicit: oferta, abierta: false }"></ng-container>
+            } @empty {
+              <div class="text-center py-20 bg-slate-50 rounded-[2.5rem] border-2 border-dashed border-slate-200 text-slate-400 italic font-medium">
+                El historial está vacío.
+              </div>
+            }
+          }
+        </div>
+      </p-tabpanel>
+    </p-tabpanels>
+  </p-tabs>
+</div>
+<div class="mt-6 flex justify-center bg-white p-4 rounded-[2rem] shadow-sm border border-slate-100">
+    <p-paginator 
+        (onPageChange)="onPageChange($event)" 
+        [first]="(currentPage - 1) * rows" 
+        [rows]="rows" 
+        [totalRecords]="totalRecords" 
+        [rowsPerPageOptions]="[5, 10, 20]"
+        class="border-none">
+    </p-paginator>
+</div>
+
+<ng-template #tarjetaOferta let-oferta let-abierta="abierta">
+  <div class="bg-white border border-slate-200 rounded-[2rem] overflow-hidden hover:border-blue-400 transition-all shadow-sm relative">
+    <div class="p-6 flex flex-col md:flex-row items-center gap-6">
+      <div class="w-16 h-16 rounded-2xl flex items-center justify-center flex-shrink-0"
+           [ngClass]="abierta ? 'bg-blue-50 text-blue-500' : 'bg-slate-100 text-slate-400'">
+        <i class="pi text-2xl" [ngClass]="abierta ? 'pi-briefcase' : 'pi-lock'"></i>
+      </div>
+
+      <div class="flex-1 min-w-0">
+        <div class="flex items-center gap-2 mb-1">
+          <span class="text-blue-600 font-bold text-[10px] uppercase tracking-widest">
+            {{ oferta.familia || 'Perfil General' }}
+          </span>
+          <span class="text-slate-300">•</span>
+          <span class="text-xs text-slate-400 italic">Publicada el {{ oferta.created_at }}</span>
+        </div>
+        
+        <h2 class="text-lg md:text-2xl font-black text-slate-800 leading-tight truncate">
+          {{ oferta.nombre }}
+          @if (oferta.esAnonima) {
+            <i class="pi pi-eye-slash ml-2 text-slate-400 text-sm" title="Oferta Anónima"></i>
+          }
+        </h2>
+
+        <div class="mt-2 flex items-center gap-3">
+          <p-tag [value]="oferta.tipoContrato" severity="secondary" styleClass="px-3 py-1 font-black text-[9px] uppercase tracking-widest"></p-tag>
+          <span class="text-[11px] font-bold text-slate-500">
+            <i class="pi pi-users mr-1"></i> {{ oferta.demandantesInscritos }} inscritos
+          </span>
+        </div>
+      </div>
+
+      <div class="flex items-center ml-auto gap-2">
+        <button pButton 
+                [label]="abierta ? 'Gestionar' : 'Ver Informe'" 
+                [icon]="abierta ? 'pi pi-user-edit' : 'pi pi-file'"
+                class="p-button-rounded p-button-text font-black text-xs uppercase tracking-widest"
+                [routerLink]="['/empresa/oferta', oferta.id]">
+        </button>
+      </div>
+    </div>
+  </div>
+</ng-template>
+
+<ng-template #skeletonLoad>
+  @for (i of [1, 2, 3]; track i) {
+    <div class="bg-white border border-slate-100 rounded-[2rem] p-6 flex gap-6 shadow-sm mb-4">
+      <p-skeleton shape="circle" size="4rem"></p-skeleton>
+      <div class="flex-1">
+        <p-skeleton width="20%" styleClass="mb-3" height="1rem"></p-skeleton>
+        <p-skeleton width="60%" height="2rem" styleClass="mb-2"></p-skeleton>
+        <p-skeleton width="40%" height="1rem"></p-skeleton>
+      </div>
+    </div>
+  }
+</ng-template>
